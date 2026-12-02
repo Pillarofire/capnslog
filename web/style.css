@@ -88,9 +88,25 @@ dialog.blocksettings { width:min(30rem, 94vw); max-height:80vh; overflow:auto; }
 .calc input { width:100%; padding:.3rem; font-family:monospace; }
 .calc .res { font:1.3rem monospace; min-height:1.6rem; }
 .calc .res.bad { color:#c33; font-size:.9rem; }
-.repl textarea { width:100%; min-height:5rem; font:13px monospace; resize:vertical; }
+.repl .editor { position:relative; }
+.repl .editor textarea, .repl .editor .highlight { width:100%; margin:0; padding:2px; border:1px solid var(--line); border-radius:4px;
+  font:13px/1.4 monospace; tab-size:8; white-space:pre-wrap; overflow-wrap:break-word; }
+.repl .editor textarea { position:relative; display:block; min-height:5rem; resize:vertical; overflow:auto; background:transparent;
+  color:transparent; caret-color:var(--ink); }
+.repl .editor textarea::placeholder { color:var(--muted); }
+.repl .editor .highlight { position:absolute; inset:0; height:100%; overflow:auto; background:var(--panel); color:var(--ink); pointer-events:none; }
+.repl .tok-kw { color:var(--tok-kw); }
+.repl .tok-str { color:var(--tok-str); }
+.repl .tok-com { color:var(--tok-com); }
+.repl .tok-num { color:var(--tok-num); }
+.repl .tok-fn { color:var(--tok-fn); }
+.repl .tok-type { color:var(--tok-type); }
+@media (forced-colors:active) {
+  .repl .editor .highlight { display:none; }
+  .repl .editor textarea { color:CanvasText; background:Canvas; }
+}
 .repl .row { display:flex; gap:.3rem; margin:.3rem 0; }
-.repl pre { margin:0; padding:.3rem; background:#111; color:#9f9; font:13px monospace; max-height:12rem; overflow:auto; white-space:pre-wrap; min-height:2rem; border-radius:4px; }
+.repl .output { margin:0; padding:.3rem; background:#111; color:#9f9; font:13px monospace; max-height:12rem; overflow:auto; white-space:pre-wrap; min-height:2rem; border-radius:4px; }
 
 .mwrap { resize:both; overflow:hidden; width:min(100%, 420px); height:260px; min-width:80px; min-height:40px; max-width:100%; }
 .mwrap.audio { height:auto; resize:horizontal; }

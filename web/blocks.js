@@ -1,6 +1,6 @@
 // Block kinds. Each kind renders into `body` and mutates `e.d`; call ctx.change() after any edit.
 import { sanitizeHtml, safeHref, escapeHtml, textToHtml } from './sanitize.js';
-import { paint, LANGS } from './highlight.js';
+import { paint, tokenize, LANGS } from './highlight.js';
 export const kinds = {};
 const mk = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
@@ -210,8 +210,27 @@ kinds.repl = {
   blank: () => ({ code: '', out: '' }),
   text: (e) => e.d.code || '',
   render(body, e, ctx) {
-    const out = mk('pre', { textContent: e.d.out || '' });
+    const out = mk('pre', { className: 'output', textContent: e.d.out || '' });
     const ta = mk('textarea', { value: e.d.code || '', spellcheck: false, placeholder: 'JavaScript… press Run or Ctrl+Enter (globals persist)' });
+    const editor = mk('div', { className: 'editor' });
+    const backdrop = mk('pre', { className: 'highlight' });
+    backdrop.setAttribute('aria-hidden', 'true');
+    editor.append(backdrop, ta);
+    const highlight = () => {
+      const text = ta.value;
+      const frag = document.createDocumentFragment();
+      let end = 0;
+      for (const [kind, start, stop] of tokenize(text, 'js')) {
+        frag.append(document.createTextNode(text.slice(end, start)));
+        const span = mk('span', { className: 'tok-' + kind, textContent: text.slice(start, stop) });
+        frag.append(span);
+        end = stop;
+      }
+      frag.append(document.createTextNode(text.slice(end) + (text.endsWith('\n') ? ' ' : '')));
+      backdrop.replaceChildren(frag);
+    };
+    const scroll = () => { backdrop.scrollTop = ta.scrollTop; backdrop.scrollLeft = ta.scrollLeft; };
+    highlight();
     const log = (t) => { out.textContent += t + '\n'; out.scrollTop = out.scrollHeight; };
     const fmt = (v) => { if (typeof v === 'string') return v; try { return typeof v === 'function' || v === undefined ? String(v) : JSON.stringify(v); } catch { return String(v); } };
     const run = () => {
@@ -227,14 +246,15 @@ kinds.repl = {
       e.d.out = out.textContent.slice(-4000);
       ctx.change();
     };
-    ta.addEventListener('input', () => { e.d.code = ta.value; ctx.change(); });
+    ta.addEventListener('input', () => { highlight(); scroll(); e.d.code = ta.value; ctx.change(); });
+    ta.addEventListener('scroll', scroll);
     ta.addEventListener('keydown', (ev) => { if (ev.ctrlKey && ev.key === 'Enter') { ev.preventDefault(); run(); } });
     const row = mk('div', { className: 'row' });
     row.append(
       mk('button', { textContent: '▶ Run', onclick: run }),
       mk('button', { textContent: 'Clear', onclick: () => { out.textContent = ''; e.d.out = ''; ctx.change(); } }),
     );
-    body.append(ta, row, out);
+    body.append(editor, row, out);
     return () => ta.focus();
   },
 };

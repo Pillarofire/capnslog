@@ -31,12 +31,13 @@ Copy the binary to `/usr/local/bin/capnslog`, install `deploy/capnslog.service` 
 cargo test
 cargo build
 node --test tests/client/sync.test.mjs
+node --test tests/client/repl.test.mjs
 ```
 
 ## Notes
 
 - Layout is a continuous flow of blocks (notes, calc, JS, media, pixel-perfect PNG ink) ordered by a fractional sort key; chrome appears only on hover/focus.
-- JS/calc cells run only when you press Run and the "code cells" setting is on; the CSP therefore allows `unsafe-eval`.
+- JS cells highlight JavaScript while editing. JS/calc cells run only when you press Run and the "code cells" setting is on; the CSP therefore allows `unsafe-eval`.
 - Rich-text notes with syntax-highlighted code blocks; each block keeps its edited time and up to 8 restorable snapshots (⚙ in the block's grip).
 - Sections are nested and a block can belong to several. The sidebar (☰) lists sections and heading/★-pinned notes; routes are `#/s/<section>` and `#/b/<block>`. Settings choose whether a section click scrolls or filters. Reordering with ↑/↓ works while a section is open.
 - Search uses a token index stored as encrypted, compressed shards (`$ix` records); section names, links and the index are all ciphertext on the server.
